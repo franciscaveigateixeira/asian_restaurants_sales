@@ -101,3 +101,18 @@ def style_axes(ax, title=None, xlabel=None, ylabel=None):
     ax.spines["right"].set_visible(False)
     ax.grid(axis="y", alpha=0.3)
     return ax
+
+
+def quiet_logs():
+    """Hide harmless library warnings (Spark Connect, MLflow, pandas) so the notebook outputs show only results.
+    Real errors are still raised and shown."""
+    import logging
+    import warnings
+    for category in (UserWarning, FutureWarning, DeprecationWarning):
+        warnings.filterwarnings("ignore", category=category)
+    for logger in ("py4j", "pyspark", "pyspark.sql.connect.logging", "mlflow"):
+        logging.getLogger(logger).setLevel(logging.ERROR)
+    os.environ.setdefault("MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR", "false")
+
+
+quiet_logs()
